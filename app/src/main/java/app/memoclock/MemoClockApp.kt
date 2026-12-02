@@ -1,0 +1,16 @@
+package app.memoclock
+
+import android.app.Application
+import app.memoclock.alarm.Scheduler
+import app.memoclock.state.ClockStore
+
+class MemoClockApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        ClockStore.init(this)
+        Notifications.createChannels(this)
+        // Belt and braces: re-arm on every start, in case the system dropped
+        // something (force-stop, restored backup, …). Idempotent.
+        Scheduler.syncAll(this, ClockStore.state.value)
+    }
+}

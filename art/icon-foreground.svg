@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d9a"/><stop offset=".52" stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+  <linearGradient id="earIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2e6"/><stop offset="1" stop-color="#ffd2e6" stop-opacity=".2"/></linearGradient>
+  <radialGradient id="face" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#2a2263"/><stop offset="1" stop-color="#171334"/></radialGradient>
+  <radialGradient id="blush"><stop offset="0" stop-color="#ff9cc8" stop-opacity=".75"/><stop offset="1" stop-color="#ff9cc8" stop-opacity="0"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#ff3d9a" flood-opacity=".4"/></filter>
+</defs>
+<g transform="translate(512 540) scale(0.80) translate(-512 -560)">
+  <g filter="url(#sh)" fill="url(#g)">
+    <path d="M262 470 C220 330 236 196 300 150 C350 128 446 210 500 290 Z"/>
+    <path d="M762 470 C804 330 788 196 724 150 C674 128 578 210 524 290 Z"/>
+    <circle cx="512" cy="590" r="300"/>
+  </g>
+  <path d="M298 360 C282 290 290 222 316 200 C346 198 400 244 434 290 Z" fill="url(#earIn)" opacity=".75"/>
+  <path d="M726 360 C742 290 734 222 708 200 C678 198 624 244 590 290 Z" fill="url(#earIn)" opacity=".75"/>
+  <circle cx="512" cy="590" r="262" fill="url(#face)"/>
+  <g stroke="#ecebff" stroke-linecap="round" opacity=".85">
+    <path d="M512 352 v34 M512 794 v34 M274 590 h34 M716 590 h34" stroke-width="16"/>
+  </g>
+  <ellipse cx="380" cy="660" rx="52" ry="30" fill="url(#blush)"/>
+  <ellipse cx="644" cy="660" rx="52" ry="30" fill="url(#blush)"/>
+  <!-- 10:10, the clock's smile -->
+  <g stroke="#ecebff" stroke-linecap="round">
+    <path d="M512 590 L398 520" stroke-width="30"/>
+    <path d="M512 590 L650 470" stroke-width="22"/>
+  </g>
+  <circle cx="512" cy="590" r="24" fill="#ff3d9a"/>
+  <circle cx="504" cy="582" r="7" fill="#fff" opacity=".8"/>
+</g>
+</svg>
