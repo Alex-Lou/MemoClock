@@ -1,5 +1,6 @@
 package app.memoclock.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,6 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,6 +43,7 @@ import app.memoclock.alarm.Alarm
 import app.memoclock.alarm.daysText
 import app.memoclock.alarm.nextTrigger
 import app.memoclock.alarm.untilText
+import app.memoclock.ring.Ringing
 import app.memoclock.state.ClockState
 import app.memoclock.state.ClockStore
 import kotlinx.coroutines.delay
@@ -51,9 +58,10 @@ fun AlarmsScreen(state: ClockState) {
     val toast = rememberToast()
     // null: closed; an alarm: editing it (new or existing).
     var editing by remember { mutableStateOf<Pair<Alarm, Boolean>?>(null) }
-    // Refresh "dans …" texts every 30 s.
+    // Refresh "dans …" texts every 30 s, and every second while a snooze counts down.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() } }
+    val snoozing = state.alarms.any { (it.snoozedUntil ?: 0L) > now }
+    LaunchedEffect(snoozing) { while (true) { delay(if (snoozing) 1_000 else 30_000); now = System.currentTimeMillis() } }
 
     val alarms = state.alarms.sortedWith(compareBy({ it.hour }, { it.minute }))
     val zNow = ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault())
@@ -157,7 +165,14 @@ private fun AlarmCard(alarm: Alarm, now: ZonedDateTime, onToggle: (Boolean) -> U
                 val snooze = alarm.snoozedUntil?.takeIf { it > now.toInstant().toEpochMilli() }
                 if (snooze != null) {
                     val at = ZonedDateTime.ofInstant(Instant.ofEpochMilli(snooze), now.zone).format(DateTimeFormatter.ofPattern("HH:mm"))
-                    Text("Répétée, sonne à $at", color = c.primary, fontFamily = Fonts.body, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        SnoozeRing(left = snooze - now.toInstant().toEpochMilli())
+                        Text(
+                            "Répétée, sonne à $at",
+                            color = c.primary, fontFamily = Fonts.body, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
+                    }
                 }
             }
             Switch(
@@ -170,6 +185,27 @@ private fun AlarmCard(alarm: Alarm, now: ZonedDateTime, onToggle: (Boolean) -> U
                 modifier = Modifier.semantics { contentDescription = if (alarm.enabled) "Désactiver l'alarme de $time" else "Activer l'alarme de $time" },
             )
         }
+    }
+}
+
+/** The snooze's time left: a ring that empties over the 10 minutes, the minutes left inside. */
+@Composable
+private fun SnoozeRing(left: Long) {
+    val c = MemoTheme.colors
+    val part = (left.toFloat() / Ringing.SNOOZE_MS).coerceIn(0f, 1f)
+    val minutes = ((left + 59_999) / 60_000).coerceAtLeast(1)
+    Box(
+        Modifier.size(30.dp).semantics { contentDescription = "Encore $minutes min" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+            val inset = stroke.width / 2
+            val arc = Size(size.width - stroke.width, size.height - stroke.width)
+            drawArc(c.border, 0f, 360f, false, Offset(inset, inset), arc, style = stroke)
+            drawArc(c.primary, -90f, 360f * part, false, Offset(inset, inset), arc, style = stroke)
+        }
+        Text("$minutes", color = c.primary, fontFamily = Fonts.grotesk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
 

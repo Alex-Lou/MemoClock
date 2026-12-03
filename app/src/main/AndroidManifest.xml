@@ -66,6 +66,12 @@
             android:directBootAware="true"
             android:exported="false" />
 
+        <!-- Tells WuOS (our launcher) about a running snooze; only WuOS can read it. -->
+        <provider
+            android:name=".wu.SnoozeProvider"
+            android:authorities="app.memoclock.snooze"
+            android:exported="true" />
+
         <receiver
             android:name=".alarm.RearmReceiver"
             android:directBootAware="true"
