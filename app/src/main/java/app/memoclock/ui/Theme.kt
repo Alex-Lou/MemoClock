@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -53,6 +54,8 @@ data class MemoColors(
     val grad: List<Color>,
     /** The soft colour glows behind the app (top-left, top-right, bottom). */
     val glows: List<Color>,
+    /** WuOS's background gradient end (bg → bgEnd), when its theme has one. */
+    val bgEnd: Color? = null,
 )
 
 val NeoColors = MemoColors(
@@ -147,7 +150,7 @@ fun AppBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.(
     Box(
         modifier
             .fillMaxSize()
-            .background(c.bg)
+            .background(c.bgEnd?.let { Brush.linearGradient(listOf(c.bg, it)) } ?: SolidColor(c.bg))
             .drawBehind {
                 val r = size.maxDimension * 0.62f
                 drawRect(Brush.radialGradient(listOf(c.glows[0], Color.Transparent), Offset(size.width * 0.08f, -size.height * 0.08f), r))

@@ -26,4 +26,10 @@ class WuColorsTest {
         assertNull(WuColors.of(row(version = 2)))
         assertNull(WuColors.of(row() - "danger"))
     }
+
+    @Test fun theBackgroundGradientIsOptional() {
+        assertNull(WuColors.of(row())!!.bgEnd) // an older WuOS: no bg2
+        assertNull(WuColors.of(row() + ("bg2" to (0xFF000000.toInt() or 0)))!!.bgEnd) // plain: bg2 = bg
+        assertEquals(Color(0xFF123456.toInt()), WuColors.of(row() + ("bg2" to 0xFF123456.toInt()))!!.bgEnd)
+    }
 }

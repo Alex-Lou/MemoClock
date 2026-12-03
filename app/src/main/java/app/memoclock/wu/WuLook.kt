@@ -118,6 +118,8 @@ object WuColors {
                 grad = listOf(accent, middle, accent2),
                 glows = if (light) listOf(accent2.copy(alpha = 0.12f), accent.copy(alpha = 0.08f), Color.Transparent)
                 else listOf(accent2.copy(alpha = 0.24f), accent.copy(alpha = 0.16f), accent.copy(alpha = 0.14f)),
+                // Optional column (added later): a plain background when absent or equal to bg.
+                bgEnd = (row["bg2"] as? Int)?.let(::Color)?.takeIf { it != c("bg") },
             )
         }.getOrNull()
     }
