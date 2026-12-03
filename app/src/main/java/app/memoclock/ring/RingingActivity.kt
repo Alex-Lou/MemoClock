@@ -70,7 +70,7 @@ class RingingActivity : ComponentActivity() {
             val state by ClockStore.state.collectAsStateWithLifecycle()
             LaunchedEffect(info) { if (info == null) finish() }
             val current = info ?: return@setContent
-            MemoClockTheme(state.theme) {
+            MemoClockTheme(state.theme, state.followWuos) {
                 RingingScreen(
                     info = current,
                     theme = state.theme,

@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import app.memoclock.R
+import app.memoclock.wu.WuLook
 
 /*
  * Design tokens, the same as Kit-nNote's tokens.css (and MemoCat's): one
@@ -73,12 +74,17 @@ val ScrapbookColors = MemoColors(
 )
 
 object Fonts {
-    val body = FontFamily(
+    private val inter = FontFamily(
         Font(R.font.inter_regular, FontWeight.Normal),
         Font(R.font.inter_medium, FontWeight.Medium),
         Font(R.font.inter_semibold, FontWeight.SemiBold),
     )
-    val grotesk = FontFamily(Font(R.font.space_grotesk_medium, FontWeight.Medium), Font(R.font.space_grotesk_bold, FontWeight.Bold))
+    private val spaceGrotesk = FontFamily(Font(R.font.space_grotesk_medium, FontWeight.Medium), Font(R.font.space_grotesk_bold, FontWeight.Bold))
+
+    /** The text's font: WuOS's when the app follows it. */
+    val body: FontFamily get() = WuLook.active()?.body ?: inter
+    /** The numbers' font: WuOS's when the app follows it. */
+    val grotesk: FontFamily get() = WuLook.active()?.digits ?: spaceGrotesk
     val script = FontFamily(Font(R.font.caveat_bold, FontWeight.Bold))
 }
 
@@ -93,12 +99,16 @@ object MemoTheme {
     val type: MemoType @Composable get() = LocalType.current
 }
 
-/** Scrapbook titles use the handwritten font, like in Kit-nNote; numbers stay in the grotesk. */
+/**
+ * Scrapbook titles use the handwritten font, like in Kit-nNote; numbers stay in the grotesk.
+ * With [followWuos] and WuOS there, WuOS's colours and fonts instead.
+ */
 @Composable
-fun MemoClockTheme(theme: String, content: @Composable () -> Unit) {
-    val colors = if (theme == "scrapbook") ScrapbookColors else NeoColors
+fun MemoClockTheme(theme: String, followWuos: Boolean, content: @Composable () -> Unit) {
+    val wu = WuLook.look?.takeIf { followWuos }
+    val colors = wu?.colors ?: if (theme == "scrapbook") ScrapbookColors else NeoColors
     val type = MemoType(
-        display = if (theme == "scrapbook") Fonts.script else Fonts.grotesk,
+        display = if (wu == null && theme == "scrapbook") Fonts.script else Fonts.grotesk,
         body = Fonts.body,
         script = Fonts.script,
     )

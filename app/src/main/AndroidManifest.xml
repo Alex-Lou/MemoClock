@@ -19,6 +19,11 @@
     <!-- Only to check whether a newer version is out. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- WuOS, our launcher: its theme (« Suivre WuOS ») and « Mettre à jour » through it. -->
+    <queries>
+        <package android:name="app.wuos" />
+    </queries>
+
     <application
         android:name=".MemoClockApp"
         android:allowBackup="false"

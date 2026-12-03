@@ -2,6 +2,7 @@ package app.memoclock.ui
 
 import android.app.NotificationManager
 import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.media.AudioManager
 import android.net.Uri
@@ -47,11 +48,17 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.memoclock.alarm.Scheduler
 import app.memoclock.state.ClockStore
 import app.memoclock.update.UpdateCheck
+import app.memoclock.wu.WuLook
 import kotlinx.coroutines.delay
 
-/** Title on the left, the night/paper switch on the right (as in Kit-nNote). */
+/**
+ * Title on the left, the theme switch on the right (as in Kit-nNote): night,
+ * paper, and WuOS's theme when WuOS is there (night → paper → WuOS → night).
+ */
 @Composable
 fun Header(title: String, theme: String) {
+    val follow = ClockStore.state.value.followWuos && WuLook.look != null
+    val wuThere = WuLook.look != null
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -62,11 +69,23 @@ fun Header(title: String, theme: String) {
                 .size(44.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClickLabel = "Changer de thème") {
-                    ClockStore.update { it.copy(theme = if (theme == "neo") "scrapbook" else "neo") }
+                    ClockStore.update {
+                        when {
+                            follow -> it.copy(followWuos = false, theme = "neo")
+                            theme == "neo" -> it.copy(followWuos = false, theme = "scrapbook")
+                            wuThere -> it.copy(followWuos = true)
+                            else -> it.copy(followWuos = false, theme = "neo")
+                        }
+                    }
                 },
             contentAlignment = Alignment.Center,
         ) {
-            MemoIcon(if (theme == "neo") Icons.sun else Icons.moon, if (theme == "neo") "Passer au thème papier" else "Passer au thème nuit", tint = MemoTheme.colors.muted)
+            when {
+                follow -> MemoIcon(Icons.moon, "Thème de WuOS ; passer au thème nuit", tint = MemoTheme.colors.muted)
+                theme == "neo" -> MemoIcon(Icons.sun, "Passer au thème papier", tint = MemoTheme.colors.muted)
+                wuThere -> MemoIcon(Icons.link, "Suivre le thème de WuOS", tint = MemoTheme.colors.muted)
+                else -> MemoIcon(Icons.moon, "Passer au thème nuit", tint = MemoTheme.colors.muted)
+            }
         }
     }
 }
@@ -237,7 +256,12 @@ fun UpdatePill() {
             .background(c.surface)
             .border(1.dp, c.border, CircleShape)
             .clickable(role = Role.Button, onClickLabel = "Télécharger la nouvelle version") {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UpdateCheck.APK_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                // Through WuOS (it downloads, Android asks « Mettre à jour ? »); else the browser.
+                try {
+                    context.startActivity(Intent("app.wuos.action.UPDATE_APP").setPackage("app.wuos").putExtra("package", context.packageName))
+                } catch (_: ActivityNotFoundException) {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UpdateCheck.APK_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
             }
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

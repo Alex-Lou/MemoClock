@@ -21,6 +21,8 @@ data class ClockState(
     val stopwatch: Stopwatch = Stopwatch(),
     /** "neo" (night) or "scrapbook" (paper), as in Kit-nNote. */
     val theme: String = "neo",
+    /** Follow WuOS's theme and fonts when WuOS is there (else [theme]). */
+    val followWuos: Boolean = true,
     val nextId: Int = 1,
 )
 

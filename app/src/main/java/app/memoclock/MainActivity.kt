@@ -32,6 +32,7 @@ import app.memoclock.ui.StopwatchScreen
 import app.memoclock.ui.Tab
 import app.memoclock.ui.TabBar
 import app.memoclock.ui.TimerScreen
+import app.memoclock.wu.WuLook
 
 class MainActivity : ComponentActivity() {
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
      */
     override fun onResume() {
         super.onResume()
+        WuLook.refresh(this)
         if (Ringing.current.value != null) {
             startActivity(Intent(this, RingingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
@@ -61,7 +63,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by ClockStore.state.collectAsStateWithLifecycle()
             var tab by rememberSaveable { mutableIntStateOf(0) }
-            MemoClockTheme(state.theme) {
+            MemoClockTheme(state.theme, state.followWuos) {
                 AppBackground {
                     Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f).statusBarsPadding()) {
