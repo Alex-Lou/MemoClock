@@ -12,6 +12,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Scheduler.ACTION_FIRE) return
         ClockStore.init(context)
+        app.memoclock.wu.WuJournal.info(context, "Réveil ou minuteur : ça sonne")
         val service = Intent(context, RingingService::class.java)
             .setAction(RingingService.ACTION_RING)
             .putExtras(intent)
@@ -34,5 +35,6 @@ class RearmReceiver : BroadcastReceiver() {
         if (intent.action !in actions) return
         ClockStore.init(context)
         Scheduler.syncAll(context, ClockStore.state.value)
+        app.memoclock.wu.WuJournal.info(context, "Réveils réarmés (" + intent.action.orEmpty().substringAfterLast('.') + ")")
     }
 }
