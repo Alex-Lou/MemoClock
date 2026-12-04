@@ -74,6 +74,7 @@ object Icons {
     val flag = line("M6 21V4", "M6 4h11l-2 4 2 4H6")
     val trash = line("M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14")
     val x = line("M6 6l12 12M18 6 6 18")
+    val check = line("M5 12.5 10 17.5 19 7")
     val sun = line("M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4")
     /** A link: « thème de WuOS ». */
     val link = line("M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7", "M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7")

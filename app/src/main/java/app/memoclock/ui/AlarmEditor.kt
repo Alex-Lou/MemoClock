@@ -85,11 +85,17 @@ fun AlarmEditor(initial: Alarm, isNew: Boolean, onDismiss: () -> Unit, onSave: (
                 .padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                if (isNew) "Nouvelle alarme" else "Modifier l'alarme",
-                fontFamily = MemoTheme.type.display, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = c.text,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // ✕ to leave without saving, ✓ to save: both in sight, no scrolling down.
+            val save = { onSave(initial.copy(hour = time.hour, minute = time.minute, label = label.trim(), days = days, sound = sound, vibrate = vibrate, gentle = gentle)) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                HeaderButton(Icons.x, "Annuler", primary = false, onClick = onDismiss)
+                Text(
+                    if (isNew) "Nouvelle alarme" else "Modifier l'alarme",
+                    fontFamily = MemoTheme.type.display, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = c.text,
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                )
+                HeaderButton(Icons.check, "Enregistrer", primary = true, onClick = save)
+            }
             Spacer(Modifier.height(12.dp))
             TimePicker(
                 state = time,
@@ -153,7 +159,7 @@ fun AlarmEditor(initial: Alarm, isNew: Boolean, onDismiss: () -> Unit, onSave: (
             Spacer(Modifier.height(20.dp))
             PillButton(
                 "Enregistrer",
-                onClick = { onSave(initial.copy(hour = time.hour, minute = time.minute, label = label.trim(), days = days, sound = sound, vibrate = vibrate, gentle = gentle)) },
+                onClick = save,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (!isNew) {
@@ -165,6 +171,21 @@ fun AlarmEditor(initial: Alarm, isNew: Boolean, onDismiss: () -> Unit, onSave: (
 
     if (choosingSound) {
         SoundChooser(current = sound, onDismiss = { choosingSound = false }, onPick = { sound = it; choosingSound = false })
+    }
+}
+
+@Composable
+private fun HeaderButton(icon: ImageVector, label: String, primary: Boolean, onClick: () -> Unit) {
+    val c = MemoTheme.colors
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(if (primary) c.primary else c.surface)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        MemoIcon(icon, label, tint = if (primary) c.onPrimary else c.text, size = 22.dp)
     }
 }
 
