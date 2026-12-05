@@ -83,6 +83,7 @@ object Icons {
     val vibrate = line("M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z", "M3 8v8M21 8v8")
     val wave = line("M3 12h2l2-5 3 10 3-12 3 9 2-2h3")
     val download = line("M12 4v11M7 10l5 5 5-5", "M5 20h14")
+    val update = line("M20 12a8 8 0 1 1-2.34-5.66", "M20 4v5h-5")
     val warn = line("M12 3 2 20h20z", "M12 10v4M12 17.5h.01")
 }
 
