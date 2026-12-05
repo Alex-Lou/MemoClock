@@ -17,7 +17,8 @@ import app.memoclock.timer.durationName
 
 object Notifications {
     private const val CH_RINGING = "ringing"
-    private const val CH_TIMERS = "timers"
+    // Discreet on Android's side: WuOS's panel shows the timers running. (A new name: Android keeps a channel's importance.)
+    private const val CH_TIMERS = "timers_wuos"
     private const val CH_MISSED = "missed"
     const val RINGING_ID = 1
     private const val TIMERS_ID = 2
@@ -26,6 +27,7 @@ object Notifications {
     /** Channels (idempotent). Ringing has no sound of its own: the service plays it. */
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
+        nm.deleteNotificationChannel("timers")
         nm.createNotificationChannels(
             listOf(
                 NotificationChannel(CH_RINGING, "Alarmes et minuteurs qui sonnent", NotificationManager.IMPORTANCE_HIGH).apply {
@@ -34,8 +36,9 @@ object Notifications {
                     setBypassDnd(true)
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 },
-                NotificationChannel(CH_TIMERS, "Minuteurs en cours", NotificationManager.IMPORTANCE_LOW).apply {
+                NotificationChannel(CH_TIMERS, "Minuteurs en cours", NotificationManager.IMPORTANCE_MIN).apply {
                     setShowBadge(false)
+                    lockscreenVisibility = Notification.VISIBILITY_SECRET
                 },
                 NotificationChannel(CH_MISSED, "Alarmes manquées", NotificationManager.IMPORTANCE_DEFAULT),
             ),
