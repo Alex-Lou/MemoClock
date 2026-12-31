@@ -66,6 +66,7 @@ class RingingService : Service() {
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var ringing: RingInfo? = null
+    private var buttons: AnyButton? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -141,6 +142,11 @@ class RingingService : Service() {
 
         startSound(sound, gentle)
         if (vibrate) startVibration()
+        // Any button of the phone: as « Arrêter ».
+        buttons = AnyButton(this) {
+            if (info.kind == Kind.TIMER) ClockStore.removeTimer(info.id)
+            finish()
+        }.also { it.start() }
         handler.postDelayed(::timeout, Ringing.TIMEOUT_MS)
     }
 
@@ -218,6 +224,8 @@ class RingingService : Service() {
 
     private fun stopSound() {
         handler.removeCallbacksAndMessages(null)
+        buttons?.stop()
+        buttons = null
         player?.let { runCatching { it.stop() }; it.release() }
         player = null
         vibrator?.cancel()

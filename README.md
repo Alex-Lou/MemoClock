@@ -40,7 +40,8 @@ landing/                page de présentation (GitHub Pages)
 2. À l'heure, `AlarmReceiver` démarre `RingingService` (service au premier
    plan) : son sur le canal alarme, montée progressive, vibration, notification
    plein écran qui ouvre `RingingActivity` par-dessus le verrouillage.
-3. Arrêter / Répéter 10 min / +1 min ; sans réponse au bout de 10 min, le son
+3. Arrêter / Répéter 10 min / +1 min, ou n'importe quel bouton du téléphone
+   pour arrêter (`AnyButton` : volume, allumage, Retour, Accueil, casque) ; sans réponse au bout de 10 min, le son
    s'arrête et une notification « Alarme manquée » reste.
 4. `RearmReceiver` réarme tout après un redémarrage, une mise à jour, un
    changement d'heure ou de fuseau.

@@ -180,6 +180,15 @@ private fun issues(context: Context, hasAlarms: Boolean): List<Issue> {
         }
     }
     if (!hasAlarms) return out
+    if (lockScreenRefused(context)) {
+        out += Issue("Ton téléphone empêche l'écran du réveil de s'afficher quand il est verrouillé.", "Autoriser") {
+            android.widget.Toast.makeText(it, "Active « Afficher sur l'écran verrouillé »", android.widget.Toast.LENGTH_LONG).show()
+            val xiaomi = Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", it.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { it.startActivity(xiaomi) }.onFailure { _ ->
+                it.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${it.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
+    }
     val am = context.getSystemService(AudioManager::class.java)
     if (am.getStreamVolume(AudioManager.STREAM_ALARM) == 0) {
         out += Issue("Le volume des alarmes est à zéro : tu n'entendrais rien.", "Monter") {
@@ -195,6 +204,19 @@ private fun issues(context: Context, hasAlarms: Boolean): List<Issue> {
         }
     }
     return out
+}
+
+/**
+ * Xiaomi's own permission « Afficher sur l'écran verrouillé », off for most apps: without it the ringing screen stays
+ * hidden behind the lock. Read as Xiaomi keeps it (its operation 10020); anything unreadable means nothing to say.
+ */
+private fun lockScreenRefused(context: Context): Boolean {
+    if (Build.MANUFACTURER.lowercase() !in setOf("xiaomi", "redmi", "poco")) return false
+    return runCatching {
+        val ops = context.getSystemService(android.app.AppOpsManager::class.java)
+        val check = android.app.AppOpsManager::class.java.getMethod("checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java)
+        check.invoke(ops, 10020, android.os.Process.myUid(), context.packageName) as Int != android.app.AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(false)
 }
 
 private fun openAppNotificationSettings(context: Context) {

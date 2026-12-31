@@ -2,6 +2,8 @@ package app.memoclock.ring
 
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -60,10 +62,11 @@ class RingingActivity : ComponentActivity() {
             @Suppress("DEPRECATION")
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
+        // On while it rings: the screen then goes off only by the power button, which stops it (Presses).
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         ClockStore.init(this)
-        // Back must not silently dismiss an alarm: it only hides this screen.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = moveTaskToBack(true).let { }
+            override fun handleOnBackPressed() = pressed()
         })
         setContent {
             val info by Ringing.current.collectAsStateWithLifecycle()
@@ -81,6 +84,49 @@ class RingingActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    private var openedAt = 0L
+
+    /** A button of the phone: as « Arrêter ». */
+    private fun pressed() {
+        val info = Ringing.current.value ?: return
+        if (Presses.counts(SystemClock.elapsedRealtime() - openedAt)) sendRingAction(RingingService.ACTION_DISMISS, info)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        openedAt = SystemClock.elapsedRealtime()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Presses.shown()
+    }
+
+    override fun onPause() {
+        Presses.hidden()
+        super.onPause()
+    }
+
+    /** Accueil or the recent apps (not a call, nor the screen going off). */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        pressed()
+    }
+
+    /** Volume, camera, a headset's button… Retour has its own way (above), and a keyboard still moves on the screen. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode in SCREEN_KEYS || KeyEvent.isModifierKey(event.keyCode)) return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) pressed()
+        return true
+    }
+
+    private companion object {
+        val SCREEN_KEYS = setOf(
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_TAB, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_SPACE,
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER,
+        )
     }
 }
 
@@ -123,6 +169,10 @@ private fun RingingScreen(info: RingInfo, theme: String, onStop: () -> Unit, onS
                     onClick = onSecondary, primary = false, modifier = Modifier.fillMaxWidth().height(60.dp),
                 )
                 PillButton("Arrêter", onClick = onStop, icon = Icons.x, modifier = Modifier.fillMaxWidth().height(64.dp))
+                Text(
+                    "ou n'importe quel bouton du téléphone", color = c.muted, fontFamily = Fonts.body, fontSize = 14.sp,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
